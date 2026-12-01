@@ -32,7 +32,7 @@ public class CommonChannelConfigKeys {
     public static final ChannelConfigKey<Boolean> withProxyProtocol =
             new ChannelConfigKey<>("withProxyProtocol", false);
     public static final ChannelConfigKey<StripUntrustedProxyHeadersHandler.AllowWhen> allowProxyHeadersWhen =
-            new ChannelConfigKey<>("allowProxyHeadersWhen", StripUntrustedProxyHeadersHandler.AllowWhen.ALWAYS);
+            new ChannelConfigKey<>("allowProxyHeadersWhen", StripUntrustedProxyHeadersHandler.AllowWhen.NEVER);
     public static final ChannelConfigKey<Boolean> preferProxyProtocolForClientIp =
             new ChannelConfigKey<>("preferProxyProtocolForClientIp", true);
 
