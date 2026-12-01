@@ -47,26 +47,29 @@ public class HttpUtils {
     /**
      * Get the IP address of client making the request.
      *
-     * Uses the "x-forwarded-for" HTTP header if available, otherwise uses the remote
-     * IP of requester.
+     * Returns the verified peer address of the request. The X-Forwarded-For header is
+     * client-controlled and must not be trusted for security decisions, so it is only used
+     * as a fallback when the connection's source address is unavailable.
      *
      * @param request <code>HttpRequestMessage</code>
      * @return <code>String</code> IP address
      */
     @Nullable
     public static String getClientIP(HttpRequestInfo request) {
-        String xForwardedFor = request.getHeaders().getFirst(HttpHeaderNames.X_FORWARDED_FOR);
-        String clientIP;
-        if (xForwardedFor == null) {
-            clientIP = request.getClientIp();
-        } else {
-            clientIP = extractClientIpFromXForwardedFor(xForwardedFor);
+        String clientIP = request.getClientIp();
+        if (clientIP == null) {
+            clientIP = extractClientIpFromXForwardedFor(
+                    request.getHeaders().getFirst(HttpHeaderNames.X_FORWARDED_FOR));
         }
         return clientIP;
     }
 
     /**
      * Extract the client IP address from an x-forwarded-for header. Returns null if there is no x-forwarded-for header
+     *
+     * The x-forwarded-for header is a comma-separated list; each trusted proxy appends the address of the peer
+     * it received the request from. The left-most tokens are supplied by the client and can be forged, so the
+     * right-most (nearest-hop) token is the only one appended by the immediately adjacent trusted proxy.
      *
      * @param xForwardedFor a <code>String</code> value
      * @return a <code>String</code> value
@@ -81,7 +84,7 @@ public class HttpUtils {
         if (tokenized.length == 0) {
             return null;
         } else {
-            return tokenized[0].trim();
+            return tokenized[tokenized.length - 1].trim();
         }
     }
 
